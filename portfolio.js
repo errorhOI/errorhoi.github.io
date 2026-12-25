@@ -28,6 +28,7 @@ function slideMedia([src,caption,crop]) {
 const projects=[
   {
     id:'sonar', title:'Sonar to 3D',category:'Computer vision · Final-year project',year:'2026', image:'aircraft-view.png',
+    demo:'https://sonar-fyp.pages.dev/',
     tech:'Raffles University · Stable Diffusion, Depth Anything 3',
     intro:'I explored how to turn a two-dimensional sonar scan into alternative views and a 3D point cloud. I tested the process with shipwrecks and submerged aircraft.',
     work:'I compared the generated views with the reference, looking for changes in the deck, shadows and frame. The images are exploratory reconstructions. Details filled in by the model can differ from the real wreck.',
@@ -259,6 +260,7 @@ function showProject(item,index,initial=0){
   one('#counter').textContent='Project 0'+(index+1)+' / '+String(projects.length).padStart(2,'0')+'   ·   '+item.year;
   const gallery='<section class="gallery-detail" aria-label="'+item.title+' screenshots"></section>';
   story.innerHTML='<h2 id="project-name">'+item.title+'</h2><p class="category">'+item.tech+'</p><p>'+item.intro+'</p>'+
+    (item.demo?'<p><a class="btn dark" target="_blank" rel="noopener" href="'+item.demo+'">Open interactive demo '+arrow+'</a></p>':'')+
     (item.id==='sonar'?'<section class="model"></section>':'')+
     (item.video?'<video controls playsinline preload="metadata" poster="assets/'+item.photos[0][0]+'" src="assets/'+item.video+'" aria-label="'+item.title+' demonstration"></video>':'')+
     (item.id==='gallery'?gallery:'')+
