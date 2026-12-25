@@ -95,6 +95,8 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(5px)}
 .bar{background:var(--paper);padding:14px 5%;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line);font-size:13px;color:#555}
 .close{background:#eee;color:#111}
 #story{padding:32px 5% 44px}
+#story .actions{flex-wrap:wrap}
+#story .actions:has(+ .model){margin:18px 0}
 #story p{max-width:66ch;letter-spacing:-.02em;font-size:17px;line-height:1.6;margin:18px 0}
 #story .category{font-size:14px;margin:10px 0 22px}
 #story video{display:block;width:100%;border-radius:9px;background:black}

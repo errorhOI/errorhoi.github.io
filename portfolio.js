@@ -28,7 +28,10 @@ function slideMedia([src,caption,crop]) {
 const projects=[
   {
     id:'sonar', title:'Sonar to 3D',category:'Computer vision · Final-year project',year:'2026', image:'aircraft-view.png',
-    demo:'https://sonar-fyp.pages.dev/',
+    demos:[
+      ['Open Sonar to 3D','https://sonar-fyp.pages.dev/'],
+      ['Open Multi-View','https://sonar-fyp.pages.dev/multi-view']
+    ],
     tech:'Raffles University · Stable Diffusion, Depth Anything 3',
     intro:'I explored how to turn a two-dimensional sonar scan into alternative views and a 3D point cloud. I tested the process with shipwrecks and submerged aircraft.',
     work:'I compared the generated views with the reference, looking for changes in the deck, shadows and frame. The images are exploratory reconstructions. Details filled in by the model can differ from the real wreck.',
@@ -255,17 +258,24 @@ function deck(root, entries, initial, onOpen, projectsMode=false){
   select(index);
 }
 
+function projectLinks(links){
+  if(!links)return '';
+  return '<div class="actions">'+links.map(([text,url],i)=>
+    '<a class="btn '+(i?'':'dark')+'" target="_blank" rel="noopener" href="'+url+'">'+text+' '+arrow+'</a>'
+  ).join('')+'</div>';
+}
+
 function showProject(item,index,initial=0){
   stopSlides();
   one('#counter').textContent='Project 0'+(index+1)+' / '+String(projects.length).padStart(2,'0')+'   ·   '+item.year;
   const gallery='<section class="gallery-detail" aria-label="'+item.title+' screenshots"></section>';
   story.innerHTML='<h2 id="project-name">'+item.title+'</h2><p class="category">'+item.tech+'</p><p>'+item.intro+'</p>'+
-    (item.demo?'<p><a class="btn dark" target="_blank" rel="noopener" href="'+item.demo+'">Open interactive demo '+arrow+'</a></p>':'')+
+    projectLinks(item.demos)+
     (item.id==='sonar'?'<section class="model"></section>':'')+
     (item.video?'<video controls playsinline preload="metadata" poster="assets/'+item.photos[0][0]+'" src="assets/'+item.video+'" aria-label="'+item.title+' demonstration"></video>':'')+
     (item.id==='gallery'?gallery:'')+
     '<p>'+item.work+'</p>'+
-    (item.links?'<div class="actions">'+item.links.map(([text,url],i)=>'<a class="btn '+(i?'':'dark')+'" target="_blank" rel="noopener" href="'+url+'">'+text+' '+arrow+'</a>').join('')+'</div>':'')+
+    projectLinks(item.links)+
     (item.id==='gallery'?'':gallery);
   deck(story.querySelector('.gallery-detail'),item.photos.map(photo=>[slideMedia(photo),photo[1],photo[2]]),initial,i=>{
     stopSlides();
