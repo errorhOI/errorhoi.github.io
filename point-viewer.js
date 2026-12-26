@@ -22,24 +22,42 @@ function readCloud(bytes) {
   return {xyz,colors};
 }
 
-function pointViewer(box, initial) {
-  const views = {aircraft:[22,28], wreck:[-15,-15], hull:[15,20]};
+function pointViewer(box, initial, enlarge) {
+  const views = {
+    aircraft:{angles:[22,28], scan:'aircraft-sonar.jpg', alt:'Sonar scan of a submerged aircraft and its shadow'},
+    wreck:{angles:[-15,-15], scan:'wreck-sonar.png', alt:'Sonar scan of the wreck before the oblique view was generated'},
+    hull:{angles:[15,20], scan:'hull-sonar.jpg', alt:'Sonar scan of a curved ship hull below a large acoustic shadow'}
+  };
   box.innerHTML = `
-    <div class="model-head"><h3>3D point cloud</h3>
+    <div class="model-head"><h3>Sonar comparison</h3>
       <div class="model-options" role="group" aria-label="Point cloud model">
         <button data-model="aircraft">Aircraft</button>
         <button data-model="wreck">Oblique view</button>
         <button data-model="hull">Shipwreck</button>
       </div>
     </div>
-    <canvas width="912" height="550" tabindex="0" aria-label="Rotate model by dragging or using the arrow keys"></canvas>
-    <img class="fallback" alt="Point cloud preview" hidden>
+    <div class="comparison">
+      <figure>
+        <figcaption>Original sonar</figcaption>
+        <button class="scan" aria-label="Enlarge original sonar" aria-haspopup="dialog">
+          <img width="640" height="640" alt="">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
+        </button>
+      </figure>
+      <figure>
+        <figcaption>3D point cloud</figcaption>
+        <canvas width="640" height="640" tabindex="0" aria-label="Rotate model by dragging or using the arrow keys"></canvas>
+        <img class="fallback" alt="Point cloud preview" hidden>
+      </figure>
+    </div>
     <div class="model-tools"><span role="status"></span>
     <div><button aria-label="Zoom out">−</button><button aria-label="Zoom in">+</button><button>Reset</button></div></div>`;
   const canvas=box.querySelector('canvas');
   let selected=initial||'aircraft';
   const choices=box.querySelectorAll('[data-model]');
-  const status=box.querySelector('[role=status]'), fallback=box.querySelector('img');
+  const status=box.querySelector('[role=status]'), fallback=box.querySelector('.fallback');
+  const scan=box.querySelector('.scan img');
+  box.querySelector('.scan').onclick=()=>enlarge([views[selected].scan,views[selected].alt]);
   const ctx=canvas.getContext('2d',{alpha:false});
   const w=canvas.width,h=canvas.height;
   const frame=ctx.createImageData(w,h), pixels=new Uint32Array(frame.data.buffer);
@@ -81,7 +99,7 @@ function pointViewer(box, initial) {
     if(!pending){pending=true;requestAnimationFrame(render)}
   }
   function reset(){
-    [yaw,pitch]=views[selected].map(x=>x*Math.PI/180);
+    [yaw,pitch]=views[selected].angles.map(x=>x*Math.PI/180);
     scale=0; zoom=1; update();
   }
   function resize(factor){zoom=Math.max(.4,Math.min(4,zoom*factor));update()}
@@ -116,6 +134,8 @@ function pointViewer(box, initial) {
   async function load(){
     choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.model===selected)));
     const current=++version, path='assets/'+selected;
+    scan.alt=views[selected].alt;
+    scan.src='assets/'+views[selected].scan;
     status.textContent='Loading points…';
     cloud=null;
     canvas.hidden=true;fallback.hidden=false;

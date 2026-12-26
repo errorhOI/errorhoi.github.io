@@ -37,7 +37,7 @@ const projects=[
     work:'I compared the generated views with the reference, looking for changes in the deck, shadows and frame. The images are exploratory reconstructions. Details filled in by the model can differ from the real wreck.',
     photos:[
       ['aircraft-view.png','Aircraft point cloud rendered from the 3D export.'],
-      ['wreck-view.png','Oblique point cloud rendered from a second scan.'],
+      ['wreck-view.png','Point cloud reconstructed from a generated oblique view of the wreck.'],
       ['hull-view.png','Shipwreck point cloud viewed from above.'],
       ['aircraft.jpg','Aircraft image and its estimated depth side by side.'],
       ['aircraft-depth.jpg','Estimated depth of the aircraft and surrounding seabed.'],
@@ -277,16 +277,17 @@ function showProject(item,index,initial=0){
     '<p>'+item.work+'</p>'+
     projectLinks(item.links)+
     (item.id==='gallery'?'':gallery);
-  deck(story.querySelector('.gallery-detail'),item.photos.map(photo=>[slideMedia(photo),photo[1],photo[2]]),initial,i=>{
+  function enlarge(photo){
     stopSlides();
-    one('#large').innerHTML=slideMedia(item.photos[i]);
+    one('#large').innerHTML=slideMedia(photo);
     viewer.showModal();
-  });
+  }
+  deck(story.querySelector('.gallery-detail'),item.photos.map(photo=>[slideMedia(photo),photo[1],photo[2]]),initial,i=>enlarge(item.photos[i]));
   detail.showModal();
   detail.scrollTop=0;
   if(item.id==='sonar'){
     const model=item.photos[initial][0].split(/[.-]/)[0];
-    pointViewer(story.querySelector('.model'),['hull','wreck','aircraft'].includes(model)?model:'aircraft');
+    pointViewer(story.querySelector('.model'),['hull','wreck','aircraft'].includes(model)?model:'aircraft',enlarge);
   }
 }
 
@@ -323,7 +324,20 @@ for(const dialog of [detail,viewer]){
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
   });
 }
-detail.onclose=()=>{stopSlides();story.querySelector('video')?.pause(); story.replaceChildren()};
+detail.onclose=()=>{
+  stopSlides();
+  story.querySelector('video')?.pause();
+  story.replaceChildren();
+  if(location.hash==='#sonar')history.replaceState(null,'','#work');
+};
+function openComparison(){
+  if(location.hash!=='#sonar')return;
+  const index=projects.findIndex(item=>item.id==='sonar');
+  showProject(projects[index],index);
+  detail.scrollTop=story.querySelector('.model').offsetTop-detail.querySelector('.bar').offsetHeight;
+}
+window.addEventListener('hashchange',openComparison);
+openComparison();
 document.querySelectorAll('[data-view]').forEach(button=>{
   button.onclick=()=>{
     document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
