@@ -55,9 +55,9 @@ const projects=[
   {
     id:'wiz', title:'Wiztask', category:'AI agents & automation',year:'2026',
     tech:'Wizcloud · n8n, PostgreSQL, React',
-    intro:'Logistics teams have to match shipping documents across emails and messages. Wiztask uses agents to find records, check what is missing and prepare the next step.',
+    intro:'Wiztask’s AI agents help logistics teams match shipping documents across emails and messages and flag missing information. Wizflow is Wizcloud’s name for n8n, the platform that runs these workflows. For example, an agent can check an arrival notice and trigger a workflow to update the shipment record.',
     work:'I built the logic that connected document extraction, agent tasks and workflow execution. When a long PDF lost its last pages during indexing, I split its text into chunks, linked them by ID and checked the reassembled text against the original. I also wrote the user manual. The screens below show the team’s interface.',
-    links:[['View Wiztask manual','Wiztask-Manual.pdf']],
+    links:[['View Wiztask manual','Wiztask-Manual.pdf?v=wizflow']],
     photos:[['wiz-6.png','How an issue moves through the agent and its sources of information.'],['wiz-10.png','Company setup and workspace details.'],['wiz-14.png','Defining the first issue for an agent.'],['wiz-36.png','Creating an issue and choosing its status.'],['wiz-79.png','Scheduling recurring work.']]
   },
   {
@@ -339,6 +339,7 @@ for(const dialog of [detail,viewer]){
   });
 }
 const projectLinksByHash={
+  '#wiztask':'wiz',
   '#sonar':'sonar',
   '#sonar-slideshow':'sonar',
   '#artwork-slideshow':'gallery'
@@ -354,7 +355,7 @@ function openProjectLink(){
   if(index<0)return;
   const slidesOnly=location.hash.endsWith('-slideshow');
   showProject(projects[index],index,0,slidesOnly);
-  if(!slidesOnly)detail.scrollTop=story.querySelector('.model').offsetTop-detail.querySelector('.bar').offsetHeight;
+  if(location.hash==='#sonar')detail.scrollTop=story.querySelector('.model').offsetTop-detail.querySelector('.bar').offsetHeight;
 }
 window.addEventListener('hashchange',openProjectLink);
 openProjectLink();
