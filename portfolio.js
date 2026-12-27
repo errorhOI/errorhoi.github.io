@@ -160,7 +160,7 @@ function carousel(container, surface, title, length, initial, display) {
 }
 
 // The same layered layout is used for the projects and their screenshot galleries.
-function deck(root, entries, initial, onOpen, projectsMode=false){
+function deck(root, entries, initial, onOpen, projectsMode=false, autoplay=false){
   const count=entries.length;
   const isPhone=!!entries[0][2];
   const unit=projectsMode?'project':'slide';
@@ -217,15 +217,16 @@ function deck(root, entries, initial, onOpen, projectsMode=false){
   }
   if(tour){
     stop();
-    tour.onclick=()=>{
+    function play(){
       if(interval){stop();return}
       stopSlides();stopSlides=stop;
       tour.innerHTML='<svg viewBox="0 0 20 20"><path d="M7 4v12M13 4v12" stroke-width="3"/></svg>';
       tour.setAttribute('aria-label','Pause slideshow');
       caption.setAttribute('aria-live','off');
-      stepAuto();
       interval=setInterval(stepAuto,4000);
-    };
+    }
+    tour.onclick=play;
+    if(autoplay && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches)play();
     function stepAuto(){select(index+1)}
   }
   root.querySelector('.previous').onclick=()=>step(-1);
@@ -265,11 +266,17 @@ function projectLinks(links){
   ).join('')+'</div>';
 }
 
-function showProject(item,index,initial=0){
+function showProject(item,index,initial=0,slidesOnly=false){
   stopSlides();
+  detail.classList.toggle('slideshow',slidesOnly);
   one('#counter').textContent='Project 0'+(index+1)+' / '+String(projects.length).padStart(2,'0')+'   ·   '+item.year;
   const gallery='<section class="gallery-detail" aria-label="'+item.title+' screenshots"></section>';
-  story.innerHTML='<h2 id="project-name">'+item.title+'</h2><p class="category">'+item.tech+'</p><p>'+item.intro+'</p>'+
+  const title='<h2 id="project-name">'+item.title+'</h2>';
+  if(slidesOnly){
+    one('#counter').innerHTML=title;
+    story.innerHTML=gallery;
+  }else{
+  story.innerHTML=title+'<p class="category">'+item.tech+'</p><p>'+item.intro+'</p>'+
     projectLinks(item.demos)+
     (item.id==='sonar'?'<section class="model"></section>':'')+
     (item.video?'<video controls playsinline preload="metadata" poster="assets/'+item.photos[0][0]+'" src="assets/'+item.video+'" aria-label="'+item.title+' demonstration"></video>':'')+
@@ -277,14 +284,21 @@ function showProject(item,index,initial=0){
     '<p>'+item.work+'</p>'+
     projectLinks(item.links)+
     (item.id==='gallery'?'':gallery);
+  }
   function enlarge(photo){
     stopSlides();
     one('#large').innerHTML=slideMedia(photo);
     viewer.showModal();
   }
-  deck(story.querySelector('.gallery-detail'),item.photos.map(photo=>[slideMedia(photo),photo[1],photo[2]]),initial,i=>enlarge(item.photos[i]));
+  const slides=story.querySelector('.gallery-detail');
+  deck(slides,item.photos.map(photo=>[slideMedia(photo),photo[1],photo[2]]),initial,i=>enlarge(item.photos[i]),false,slidesOnly);
   detail.showModal();
   detail.scrollTop=0;
+  if(slidesOnly){
+    slides.tabIndex=-1;
+    slides.focus({preventScroll:true});
+    return;
+  }
   if(item.id==='sonar'){
     const model=item.photos[initial][0].split(/[.-]/)[0];
     pointViewer(story.querySelector('.model'),['hull','wreck','aircraft'].includes(model)?model:'aircraft',enlarge);
@@ -324,20 +338,26 @@ for(const dialog of [detail,viewer]){
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
   });
 }
+const projectLinksByHash={
+  '#sonar':'sonar',
+  '#sonar-slideshow':'sonar',
+  '#artwork-slideshow':'gallery'
+};
 detail.onclose=()=>{
   stopSlides();
   story.querySelector('video')?.pause();
   story.replaceChildren();
-  if(location.hash==='#sonar')history.replaceState(null,'','#work');
+  if(projectLinksByHash[location.hash])history.replaceState(null,'','#work');
 };
-function openComparison(){
-  if(location.hash!=='#sonar')return;
-  const index=projects.findIndex(item=>item.id==='sonar');
-  showProject(projects[index],index);
-  detail.scrollTop=story.querySelector('.model').offsetTop-detail.querySelector('.bar').offsetHeight;
+function openProjectLink(){
+  const index=projects.findIndex(item=>item.id===projectLinksByHash[location.hash]);
+  if(index<0)return;
+  const slidesOnly=location.hash.endsWith('-slideshow');
+  showProject(projects[index],index,0,slidesOnly);
+  if(!slidesOnly)detail.scrollTop=story.querySelector('.model').offsetTop-detail.querySelector('.bar').offsetHeight;
 }
-window.addEventListener('hashchange',openComparison);
-openComparison();
+window.addEventListener('hashchange',openProjectLink);
+openProjectLink();
 document.querySelectorAll('[data-view]').forEach(button=>{
   button.onclick=()=>{
     document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));

@@ -238,6 +238,22 @@ footer{padding:46px 0 26px}.email{font-size:6.7vw;margin:14px 0 10px}.whatsapp{m
 .bar{z-index:6}
 #detail{width:min(940px,94vw);overflow-y:auto;scrollbar-width:none}
 #detail::-webkit-scrollbar{display:none}
+#detail.slideshow{width:min(1280px,96vw);max-height:96dvh}
+.slideshow .bar{padding:10px 3%}
+.slideshow #project-name{font-size:clamp(17px,2.3vw,23px);color:var(--ink);letter-spacing:-.04em}
+.slideshow #story{padding:18px 2% 14px}
+.slideshow .gallery-detail{margin:0;outline:none}
+.slideshow .deck-nav{margin-top:14px}
+.slideshow .deck-caption{margin-top:3px}
+.slideshow .gallery-detail.phones .track{width:min(86%,135dvh);height:min(78dvh,calc(96dvh - 166px),136cqw)}
+.slideshow .gallery-detail.phones .panel{width:36%}
+.slideshow .gallery-detail.photos .track{height:min(66cqw,calc(96dvh - 183px));width:86%;aspect-ratio:auto}
+.slideshow .gallery-detail.photos .panel{width:83%;--near:20%;--far:25%}
+@container (max-width:700px){
+  .slideshow .gallery-detail.phones .panel{width:65%;--near:31%;--far:44%}
+  .slideshow .gallery-detail.photos .panel{width:92%;--near:12%;--far:16%}
+  .slideshow .gallery-detail .track{overflow:clip}
+}
 @container (max-width:700px){
   .track{width:88%;aspect-ratio:2.05}
   .deck{--panel:62%}
